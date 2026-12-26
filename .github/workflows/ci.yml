@@ -1,0 +1,38 @@
+# Builds and tests the crate on Linux.
+#
+# Started by hand only (Actions tab, "Run workflow"). To run it on every change, add `push` and `pull_request` below.
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
+      - name: cargo build
+        run: cargo build
+      - name: cargo test
+        run: cargo test
+      - name: cargo build --no-default-features --lib
+        run: cargo build --no-default-features --lib
+      - name: cargo test --no-default-features --lib
+        run: cargo test --no-default-features --lib
+      - name: cargo build --all-features
+        run: cargo build --all-features
+      - name: cargo test --all-features
+        run: cargo test --all-features
+      - name: cargo fmt --check
+        run: cargo fmt --check
+      # Clippy is left out until the sources are clean with the current stable toolchain.

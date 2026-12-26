@@ -1,0 +1,76 @@
+[package]
+name = "sarita-stream"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["globalflea <globalflea@users.noreply.github.com>"]
+description = "High-performance production rule engine and complex event processing (CEP) in modern idiomatic Rust"
+license = "Apache-2.0"
+repository = "https://github.com/globalflea/sarita-stream"
+readme = "README.md"
+keywords = ["rule-engine", "cep", "streaming", "rete", "business-rules"]
+categories = ["algorithms", "parser-implementations", "data-structures"]
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib", "staticlib"]
+
+
+[features]
+# Everything is on by default, so existing users and this crate's own tests see no change. Users that only need the
+# parser, the rule engine, the functions and the data model (Sarita Arena) turn the defaults off.
+default = ["server", "grpc"]
+# Tokio-based parts: stream pipelines, keyed CEP streams, parallel candidate evaluation, async ruleflow execution.
+runtime = ["dep:tokio", "dep:futures-util"]
+# The Axum HTTP/WebSocket server, its WAL and the `server` and `wal_export` binaries.
+server = ["runtime", "dep:axum", "dep:tower", "dep:tower-http", "dep:bytes", "sarita-core/async"]
+# The hand-rolled gRPC service and client (it builds on the server's state).
+grpc = ["server"]
+
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"
+required-features = ["server"]
+
+[[bin]]
+name = "wal_export"
+path = "src/bin/wal_export.rs"
+required-features = ["server"]
+
+[[example]]
+name = "dashboard_demo"
+path = "examples/dashboard_demo.rs"
+required-features = ["server"]
+
+[[example]]
+name = "spatiotemporal_demo"
+path = "examples/spatiotemporal_demo.rs"
+required-features = ["server"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.43", features = ["full"], optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
+axum = { version = "0.8", features = ["ws"], optional = true }
+tower = { version = "0.5", optional = true }
+tower-http = { version = "0.6", features = ["cors", "trace"], optional = true }
+bytes = { version = "1.0", optional = true }
+regex = "1.11"
+# Only the synchronous parts of both: the WAL tools of `server` turn on sarita-core's `async`; the geometry and
+# geofence functions need none of sarita-spatial's server or Tokio parts.
+sarita-core = { git = "https://github.com/globalflea/sarita-core", tag = "v0.1.0", default-features = false }
+sarita-spatial = { git = "https://github.com/globalflea/sarita-spatial", tag = "v0.1.0", default-features = false }
+sarita-math = { git = "https://github.com/globalflea/sarita-math", tag = "v0.1.0" }
+
+[dev-dependencies]
+tokio-tungstenite = "0.29"
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = { level = "allow", priority = 0 }

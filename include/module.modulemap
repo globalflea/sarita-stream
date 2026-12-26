@@ -1,0 +1,4 @@
+module SaritaStreamC {
+    header "sarita_stream.h"
+    export *
+}

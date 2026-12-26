@@ -1,0 +1,35 @@
+Sarita Stream
+Copyright 2026 the Sarita project authors
+
+The names of the functions that begin with `Tile38`, and the words for what a geofence reports, follow Tile38
+(https://github.com/tidwall/tile38), Copyright (c) 2016 Josh Baker. Tile38 is a separate project; it does not endorse
+this one.
+
+The rule language (GRL) is the one defined by the Grule Rule Engine, and parts of the engine, of the model and of the
+built-in functions derive from that project. They were ported from Go to Swift and from Swift to Rust, and changed. This
+concerns all files in src/ast/, src/parser/, src/engine/ and src/model/, and in src/functions/ the files builtins.rs,
+collections.rs (the function ContainsStr), logging.rs, math.rs, math_float.rs, math_special.rs, methods.rs, registry.rs,
+string.rs, date/mod.rs and date/ops.rs. The Grule Rule Engine is a separate project; it does not endorse this one. Its
+licence is the one in LICENSE:
+Derived from the Grule Rule Engine (https://github.com/hyperjumptech/grule-rule-engine),
+Copyright hyperjumptech/grule-rule-engine Authors, Copyright 2019 hyperjump.tech, Apache-2.0 (LICENSE).
+Changed: rewritten in Rust (by way of Swift), with a different parser and an extended language.
+
+The function erfinv and its coefficients in src/functions/math_special.rs:
+Derived from the Go standard library, src/math/erfinv.go (https://github.com/golang/go),
+Copyright 2017 The Go Authors, BSD-3-Clause (LICENSES/go.txt).
+Changed: translated to Rust (by way of Swift); the polynomials are evaluated in a loop.
+
+The function ldexp in src/functions/math_float.rs:
+Derived from musl, src/math/scalbn.c (https://musl.libc.org),
+Copyright (c) 2005-2020 Rich Felker, et al., MIT (LICENSES/musl.txt).
+Changed: translated from C to Rust; the exponent is limited first.
+
+The function remainder in src/functions/math_float.rs:
+Derived from fdlibm, e_remainder.c (https://www.netlib.org/fdlibm/),
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved, the notice in the named file (LICENSES/fdlibm.txt).
+Changed: translated from C to Rust; works on values instead of words of their bits.
+
+Acknowledgements (courtesy mentions, not licence notices):
+- The conversion of dates in src/functions/date/civil.rs is Howard Hinnant's, from "chrono-Compatible Low-Level Date
+Algorithms" (https://howardhinnant.github.io/date_algorithms.html), which he gave to the public domain.
